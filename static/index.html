@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-LLM Unified Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"
+      integrity="sha512-qhQf9jDi1YPf8cBXeBHu0vQo2JCEEOePjT7efQtnI3t4sySDzOJ5aB3xwlXa1hz2c3qmGvJ1+i/SCm7jeMKAiw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
+      integrity="sha512-+5UeFQZQ5Oe+TSMuqty3g7KFtAR1+68t1EhiGjRWF215qNW7YasG3hXIooAizF8K7DT6PBBGxa1zXxLGvYVDig=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <div
+      class="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8"
+    >
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <div>
+          <p class="text-sm uppercase tracking-[0.25em] text-slate-400">
+            AI Smart Router App
+          </p>
+          <h1 class="mt-2 text-3xl font-semibold text-white">
+            Multi-LLM Unified Workspace
+          </h1>
+          <p class="mt-1 text-slate-400">
+            Select a chat session, send a prompt, and let the fallback router
+            choose the best available model.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid flex-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <aside
+          class="rounded-3xl border border-slate-800 bg-slate-900/90 p-4 shadow-xl shadow-slate-950/20"
+        >
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-white">Chats</h2>
+              <p class="text-sm text-slate-400">Your saved threads</p>
+            </div>
+            <button
+              id="newChatBtn"
+              class="rounded-full bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400"
+            >
+              New Chat
+            </button>
+          </div>
+          <div id="sessionsList" class="mt-6 space-y-3"></div>
+
+          <div
+            class="mt-6 rounded-3xl border border-slate-800 bg-slate-950 p-4"
+          >
+            <button
+              id="personaToggle"
+              type="button"
+              class="flex w-full items-center justify-between rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-left text-sm font-semibold text-white transition hover:border-slate-600"
+            >
+              <span>System Persona</span>
+              <span class="text-slate-400">Expand</span>
+            </button>
+            <div id="personaPanel" class="mt-4 hidden space-y-4">
+              <div class="grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  data-preset="Default Assistant"
+                  class="preset-option rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-left text-sm text-slate-200 transition hover:border-indigo-500"
+                >
+                  Default Assistant
+                </button>
+                <button
+                  type="button"
+                  data-preset="Expert Python Developer"
+                  class="preset-option rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-left text-sm text-slate-200 transition hover:border-indigo-500"
+                >
+                  Expert Python Developer
+                </button>
+                <button
+                  type="button"
+                  data-preset="Concise Tech Writer"
+                  class="preset-option rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-left text-sm text-slate-200 transition hover:border-indigo-500"
+                >
+                  Concise Tech Writer
+                </button>
+                <button
+                  type="button"
+                  data-preset="Custom"
+                  class="preset-option rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-left text-sm text-slate-200 transition hover:border-indigo-500"
+                >
+                  Custom
+                </button>
+              </div>
+              <div>
+                <label class="text-sm font-medium text-slate-200"
+                  >Custom system prompt</label
+                >
+                <textarea
+                  id="systemPromptInput"
+                  rows="4"
+                  class="mt-2 w-full rounded-3xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  placeholder="Enter a custom persona prompt..."
+                ></textarea>
+                <p class="mt-2 text-xs text-slate-500">
+                  Selected preset will populate the custom prompt when chosen.
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main
+          class="flex min-h-[60vh] flex-col rounded-3xl border border-slate-800 bg-slate-900/90 p-4 shadow-xl shadow-slate-950/20"
+        >
+          <div
+            class="mb-4 flex items-center justify-between gap-4 border-b border-slate-800 pb-4"
+          >
+            <div>
+              <p class="text-sm uppercase tracking-[0.25em] text-slate-400">
+                Active Session
+              </p>
+              <h2
+                id="activeSessionTitle"
+                class="text-xl font-semibold text-white"
+              >
+                Start a chat
+              </h2>
+            </div>
+            <div
+              class="rounded-full bg-slate-800 px-3 py-1 text-sm text-slate-300"
+            >
+              AI Router
+            </div>
+          </div>
+
+          <div
+            id="chatContainer"
+            class="chat-scroll flex-1 space-y-4 overflow-y-auto pr-2 pb-4"
+          ></div>
+
+          <div
+            id="statusBanner"
+            class="status-banner hidden rounded-2xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-sm text-slate-200"
+          ></div>
+
+          <div
+            id="typingIndicator"
+            class="hidden items-center gap-2 rounded-3xl bg-slate-800/80 px-4 py-3 text-sm text-slate-300"
+          >
+            <span class="typing-dots"
+              ><span></span><span></span><span></span
+            ></span>
+            <span>Thinking...</span>
+          </div>
+
+          <form
+            id="chatForm"
+            class="mt-4 flex flex-col gap-3 rounded-3xl border border-slate-800 bg-slate-950 p-3 shadow-inner shadow-black/10"
+          >
+            <label class="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                id="webSearchToggle"
+                type="checkbox"
+                class="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-indigo-500"
+              />
+              Use web search
+            </label>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                id="attachButton"
+                type="button"
+                class="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200 transition hover:border-indigo-500"
+              >
+                📎 Attach file
+              </button>
+              <span
+                id="fileNameChip"
+                class="hidden rounded-full bg-slate-800 px-3 py-2 text-sm text-slate-300"
+              ></span>
+              <input
+                id="fileInput"
+                type="file"
+                accept=".txt,.md,.json,.csv"
+                class="hidden"
+              />
+            </div>
+            <input
+              id="promptInput"
+              type="text"
+              placeholder="Ask anything..."
+              class="flex-1 rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              autocomplete="off"
+            />
+            <button 
+              type="submit"
+              class="rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-400"
+            >
+              Send
+            </button>
+          </form>
+        </main>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

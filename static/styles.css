@@ -1,0 +1,78 @@
+.chat-scroll {
+  scroll-behavior: smooth;
+}
+.typing-dots span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 2px;
+  border-radius: 9999px;
+  background-color: #4f46e5;
+  opacity: 0.3;
+  animation: typing 1s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes typing {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+.code-block {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+}
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+}
+.code-header span {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.copy-code-button {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  padding: 0.4rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.copy-code-button:hover {
+  background: #1f2937;
+}
+.status-banner {
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.95);
+  color: #e2e8f0;
+}
+.status-banner.info {
+  border-color: #4f46e5;
+  color: #c7d2fe;
+}
+.status-banner.success {
+  border-color: #16a34a;
+  color: #dcfce7;
+}
+.status-banner.error {
+  border-color: #dc2626;
+  color: #fecaca;
+}
