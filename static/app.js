@@ -21,7 +21,7 @@ const systemPromptInput = document.getElementById("systemPromptInput");
 const statusBanner = document.getElementById("statusBanner");
 
 const md = window.markdownit({
-  html: true,
+  html: false,
   linkify: true,
   typographer: true,
   highlight: function (str, lang) {
@@ -123,7 +123,7 @@ function renderSessions() {
     button.className = "flex-1 text-left";
     button.innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        <span class="font-semibold">${session.chat_title}</span>
+        <span class="font-semibold">${escapeHtml(session.chat_title)}</span>
         <span class="text-xs text-slate-400">${session.message_count} msgs</span>
       </div>
       <p class="mt-2 text-xs text-slate-500">Last active ${new Date(
