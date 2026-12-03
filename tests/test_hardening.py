@@ -40,13 +40,13 @@ class HardeningTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(context.exception.status_code, 413)
 
     def test_binary_upload_is_rejected(self):
-        upload = SimpleNamespace(file=io.BytesIO(b"plain text\\x00binary payload"))
+        upload = SimpleNamespace(file=io.BytesIO(b"plain text\x00binary payload"))
         with self.assertRaises(HTTPException) as context:
             main.extract_file_content(upload)
         self.assertEqual(context.exception.status_code, 400)
 
     def test_unsupported_utf8_sequence_is_rejected(self):
-        upload = SimpleNamespace(file=io.BytesIO(b"\\xff\\xfe\\xfd"))
+        upload = SimpleNamespace(file=io.BytesIO(b"\xff\xfe\xfd"))
         with self.assertRaises(HTTPException) as context:
             main.extract_file_content(upload)
         self.assertEqual(context.exception.status_code, 400)
