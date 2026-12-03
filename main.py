@@ -34,6 +34,7 @@ MAX_PROMPT_WORDS = 1200
 MAX_CONTEXT_WORDS = 800
 MAX_HISTORY_MESSAGES = 4
 MAX_TITLE_WORDS = 50
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 
 MODEL_FALLBACK_LIST = [
     "openrouter/free",
@@ -254,17 +255,28 @@ def extract_file_content(file: UploadFile) -> str:
     if not file or not getattr(file, "file", None):
         return ""
     try:
-        raw = file.file.read()
+        # Read one byte beyond the limit so oversized uploads are rejected
+        # without loading an unbounded file into application memory.
+        raw = file.file.read(MAX_UPLOAD_BYTES + 1)
+        if len(raw) > MAX_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Uploaded files must be {MAX_UPLOAD_BYTES // (1024 * 1024)} MB or smaller.",
+            )
         if not raw:
             return ""
+        if b"\\x00" in raw:
+            raise HTTPException(status_code=400, detail="The uploaded file does not look like a supported text document.")
         try:
-            content = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            content = raw.decode("latin-1", errors="ignore")
+            content = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise HTTPException(status_code=400, detail="The uploaded file must use UTF-8 text encoding.") from exc
         return sanitize_text(content, max_words=1500)
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.warning("Unable to decode uploaded file: %s", exc)
-        return ""
+        raise HTTPException(status_code=400, detail="Unable to read the uploaded file.") from exc
 
 
 def load_recent_messages(session_id: int, max_messages: int = 6) -> List[Dict[str, str]]:
@@ -617,11 +629,17 @@ async def chat_endpoint(
             success=True,
         )
     except ExternalModelError as exc:
+        if created_new_session:
+            delete_session(session_id)
         logger.error("OpenRouter fallback failed: %s", exc)
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except HTTPException:
+        if created_new_session:
+            delete_session(session_id)
         raise
     except Exception as exc:
+        if created_new_session:
+            delete_session(session_id)
         logger.error("Chat processing failed: %s", exc)
         raise HTTPException(status_code=500, detail="Chat processing failed. Please try again.") from exc
 
