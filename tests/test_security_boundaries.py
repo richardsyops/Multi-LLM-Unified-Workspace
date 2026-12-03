@@ -49,3 +49,11 @@ def test_external_context_is_sent_as_untrusted_user_material(monkeypatch):
         "role": "user",
         "content": "Summarize the attached notes.",
     }
+
+
+def test_chat_ui_disables_raw_html_and_escapes_session_titles():
+    from pathlib import Path
+
+    source = Path("static/app.js").read_text(encoding="utf-8")
+    assert "html: false" in source
+    assert '${escapeHtml(session.chat_title)}' in source
