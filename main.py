@@ -265,7 +265,7 @@ def extract_file_content(file: UploadFile) -> str:
             )
         if not raw:
             return ""
-        if b"\\x00" in raw:
+        if b"\x00" in raw:
             raise HTTPException(status_code=400, detail="The uploaded file does not look like a supported text document.")
         try:
             content = raw.decode("utf-8-sig")
