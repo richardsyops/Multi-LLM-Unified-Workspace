@@ -8,7 +8,7 @@ A learning project that brings model requests, conversation sessions and optiona
 - Tries a configured fallback list when a model request fails.
 - Stores chat sessions and message history in a local SQLite database.
 - Supports optional Tavily web-search context.
-- Accepts text, Markdown, JSON and CSV uploads as prompt context.
+- Accepts UTF-8 text, Markdown, JSON and CSV uploads as prompt context (maximum 2 MB; binary content is rejected).
 - Supports an optional system prompt for a conversation.
 
 This is an experimental project, not a production-ready AI service.
@@ -66,7 +66,7 @@ Use Python 3.10 or newer.
 - Model availability depends on the configured OpenRouter models and your account limits.
 - Web search is skipped when Tavily is not configured.
 
-## Important limitations
+## Validation\n\nRun the automated tests with:\n\n```bash\npython -m unittest discover -s tests -v\n```\n\nGitHub Actions runs this suite for pushes and pull requests.\n\n## Important limitations
 
 - This project is experimental and has not been presented as a production service.
 - It does not provide a complete user-authentication or multi-user isolation layer.
