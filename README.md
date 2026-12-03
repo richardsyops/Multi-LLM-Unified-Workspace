@@ -11,7 +11,7 @@ A learning project that brings model requests, conversation sessions and optiona
 - Accepts text, Markdown, JSON and CSV uploads as prompt context.
 - Supports an optional system prompt for a conversation.
 
-This is an experimental project, not a production-ready AI service.
+This is an experimental learning project, not a production-ready AI service. Treat it as a single-user local workspace until authentication, authorization, isolation and deployment hardening are implemented.
 
 ## Technology
 
@@ -66,12 +66,20 @@ Use Python 3.10 or newer.
 - Model availability depends on the configured OpenRouter models and your account limits.
 - Web search is skipped when Tavily is not configured.
 
-## Important limitations
+## Security and reliability notes
+
+- Markdown rendering disables embedded raw HTML; code blocks are highlighted for readability.
+- Chat titles are escaped before being inserted into the session list.
+- Uploaded files are limited to plain-text-friendly formats and are treated as prompt context, not executed.
+- The app has no user authentication or per-user data isolation. Do not expose a shared instance or store sensitive conversations.
+- Keep API keys in environment variables and rotate any key that has been committed accidentally.
+
+## Current limitations
 
 - This project is experimental and has not been presented as a production service.
 - It does not provide a complete user-authentication or multi-user isolation layer.
 - API keys must remain in your local environment; never commit `.env` or expose keys in browser code.
-- Review security, file handling, error handling, rate limits and deployment configuration before exposing an instance to the public internet.
+- Review authorization, per-user data isolation, file handling, error handling, rate limits, logging and deployment configuration before exposing an instance to the public internet.
 
 ## License
 
