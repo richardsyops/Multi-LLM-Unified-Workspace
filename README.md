@@ -63,6 +63,17 @@ Use Python 3.10 or newer.
 
 6. Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
+## Run tests
+
+Install the development dependencies and run the automated security-boundary tests:
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+The tests cover prompt text preservation, upload-size rejection and the handling of untrusted external context.
+
 ## Data and configuration
 
 - Chat history is stored in `chat_history.db` in the application directory.
