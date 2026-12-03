@@ -34,7 +34,7 @@ Use Python 3.10 or newer.
    # Linux/macOS
    source .venv/bin/activate
    # Windows PowerShell
-   .venv\\Scripts\\Activate.ps1
+   .venv\Scripts\Activate.ps1
    ```
 
 3. Install dependencies:
