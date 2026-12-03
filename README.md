@@ -8,7 +8,8 @@ A learning project that brings model requests, conversation sessions and optiona
 - Tries a configured fallback list when a model request fails.
 - Stores chat sessions and message history in a local SQLite database.
 - Supports optional Tavily web-search context.
-- Accepts text, Markdown, JSON and CSV uploads as prompt context.
+- Accepts text, Markdown, JSON and CSV uploads as prompt context, with a 1 MiB per-file limit.
+- Keeps uploaded files and web-search results in a clearly labelled untrusted reference message rather than a system instruction.
 - Supports an optional system prompt for a conversation.
 
 This is an experimental project, not a production-ready AI service.
@@ -41,6 +42,8 @@ Use Python 3.10 or newer.
 
    ```bash
    pip install -r requirements.txt
+
+   For development and tests, use `pip install -r requirements-dev.txt`.
    ```
 
 4. Create a `.env` file in the project root:
@@ -69,7 +72,7 @@ Use Python 3.10 or newer.
 ## Important limitations
 
 - This project is experimental and has not been presented as a production service.
-- It does not provide a complete user-authentication or multi-user isolation layer.
+- It does not provide user authentication or multi-user isolation. Keep the API bound to localhost; do not expose it to a public network until authentication, authorization, rate limiting and deployment hardening are implemented.
 - API keys must remain in your local environment; never commit `.env` or expose keys in browser code.
 - Review security, file handling, error handling, rate limits and deployment configuration before exposing an instance to the public internet.
 
