@@ -1,0 +1,78 @@
+# Multi-LLM Unified Workspace
+
+A learning project that brings model requests, conversation sessions and optional web-search context into one browser-based workspace.
+
+## What it does
+
+- Sends prompts to language models through the OpenRouter API.
+- Tries a configured fallback list when a model request fails.
+- Stores chat sessions and message history in a local SQLite database.
+- Supports optional Tavily web-search context.
+- Accepts text, Markdown, JSON and CSV uploads as prompt context.
+- Supports an optional system prompt for a conversation.
+
+This is an experimental project, not a production-ready AI service.
+
+## Technology
+
+- Python
+- FastAPI and Uvicorn
+- SQLite
+- HTTPX
+- OpenRouter
+- Tavily (optional)
+
+## Run locally
+
+Use Python 3.10 or newer.
+
+1. Clone the repository and enter its directory.
+2. Create and activate a virtual environment:
+
+   ```bash
+   python -m venv .venv
+   # Linux/macOS
+   source .venv/bin/activate
+   # Windows PowerShell
+   .venv\\Scripts\\Activate.ps1
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Create a `.env` file in the project root:
+
+   ```env
+   OPENROUTER_API_KEY=your_openrouter_api_key
+   TAVILY_API_KEY=your_tavily_api_key
+   ```
+
+   `OPENROUTER_API_KEY` is required for model responses. `TAVILY_API_KEY` is optional and enables web-search context.
+
+5. Start the development server:
+
+   ```bash
+   uvicorn main:app --reload
+   ```
+
+6. Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+
+## Data and configuration
+
+- Chat history is stored in `chat_history.db` in the application directory.
+- Model availability depends on the configured OpenRouter models and your account limits.
+- Web search is skipped when Tavily is not configured.
+
+## Important limitations
+
+- This project is experimental and has not been presented as a production service.
+- It does not provide a complete user-authentication or multi-user isolation layer.
+- API keys must remain in your local environment; never commit `.env` or expose keys in browser code.
+- Review security, file handling, error handling, rate limits and deployment configuration before exposing an instance to the public internet.
+
+## License
+
+No license has been specified in this repository. Ask the repository owner before reusing or redistributing the code.
