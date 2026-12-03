@@ -23,14 +23,14 @@ class HardeningTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(main, "call_openrouter", side_effect=fake_call_openrouter), patch.object(
             main, "save_chat", new=fake_save_chat
-        ):
+        ), patch.object(main, "load_recent_messages", return_value=[]):
             answer, model_used = await main.send_chat_with_fallback("hello", 1)
 
         self.assertEqual(answer, "fallback answer")
         self.assertEqual(model_used, main.MODEL_FALLBACK_LIST[1])
 
     def test_uploaded_text_is_decoded_and_sanitized(self):
-        upload = SimpleNamespace(file=io.BytesIO(b"First line\\nSecond line"))
+        upload = SimpleNamespace(file=io.BytesIO(b"First line\nSecond line"))
         self.assertEqual(main.extract_file_content(upload), "First line Second line")
 
     def test_oversized_upload_is_rejected_before_full_read(self):
