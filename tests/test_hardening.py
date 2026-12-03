@@ -1,7 +1,10 @@
+import io
 import os
 import sys
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
+from fastapi import HTTPException
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
@@ -25,6 +28,28 @@ class HardeningTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(answer, "fallback answer")
         self.assertEqual(model_used, main.MODEL_FALLBACK_LIST[1])
+
+    def test_uploaded_text_is_decoded_and_sanitized(self):
+        upload = SimpleNamespace(file=io.BytesIO(b"First line\\nSecond line"))
+        self.assertEqual(main.extract_file_content(upload), "First line Second line")
+
+    def test_oversized_upload_is_rejected_before_full_read(self):
+        upload = SimpleNamespace(file=io.BytesIO(b"x" * (main.MAX_UPLOAD_BYTES + 1)))
+        with self.assertRaises(HTTPException) as context:
+            main.extract_file_content(upload)
+        self.assertEqual(context.exception.status_code, 413)
+
+    def test_binary_upload_is_rejected(self):
+        upload = SimpleNamespace(file=io.BytesIO(b"plain text\\x00binary payload"))
+        with self.assertRaises(HTTPException) as context:
+            main.extract_file_content(upload)
+        self.assertEqual(context.exception.status_code, 400)
+
+    def test_unsupported_utf8_sequence_is_rejected(self):
+        upload = SimpleNamespace(file=io.BytesIO(b"\\xff\\xfe\\xfd"))
+        with self.assertRaises(HTTPException) as context:
+            main.extract_file_content(upload)
+        self.assertEqual(context.exception.status_code, 400)
 
 
 if __name__ == "__main__":
