@@ -266,6 +266,8 @@ def extract_file_content(file: UploadFile) -> str:
         except UnicodeDecodeError:
             content = raw.decode("latin-1", errors="ignore")
         return sanitize_text(content, max_words=1500)
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.warning("Unable to decode uploaded file: %s", exc)
         return ""
