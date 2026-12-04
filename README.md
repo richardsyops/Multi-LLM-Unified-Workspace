@@ -47,11 +47,12 @@ Use Python 3.10 or newer.
 4. Create a `.env` file in the project root:
 
    ```env
-   OPENROUTER_API_KEY=your_openrouter_api_key
-   TAVILY_API_KEY=your_tavily_api_key
+   DEMO_MODE=true
+   OPENROUTER_API_KEY=
+   TAVILY_API_KEY=
    ```
 
-   `OPENROUTER_API_KEY` is required for model responses. `TAVILY_API_KEY` is optional and enables web-search context.
+   Start with `DEMO_MODE=true` to run the complete local chat/session flow without external credentials. Demo responses are deterministic placeholders, not AI-generated answers. Set `DEMO_MODE=false` and provide `OPENROUTER_API_KEY` to activate real model requests. `TAVILY_API_KEY` is optional and enables live web-search context only outside demo mode.
 
 5. Start the development server:
 
@@ -71,6 +72,12 @@ pytest -q
 ```
 
 The tests cover fallback behaviour, prompt text preservation, upload-size rejection and untrusted external context.
+
+## Demo mode
+
+Set `DEMO_MODE=true` in `.env` to run without OpenRouter or Tavily credentials. The app displays a persistent demo notice, returns a deterministic local placeholder response, saves it to the local SQLite history, and skips live web search and remote title generation. Uploaded text is still subject to the normal file-type and size checks. Demo mode must never be described as a real AI response.
+
+Set `DEMO_MODE=false` and configure `OPENROUTER_API_KEY` to use real model requests. Add `TAVILY_API_KEY` only if live web search is required. Keep all credentials server-side and out of browser code.
 
 ## Data and configuration
 
