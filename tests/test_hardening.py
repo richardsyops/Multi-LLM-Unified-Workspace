@@ -20,7 +20,7 @@ class HardeningTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(main, "call_openrouter", side_effect=fake_call_openrouter), patch.object(
             main, "save_chat", new=fake_save_chat
-        ):
+        ), patch.object(main, "load_recent_messages", return_value=[]):
             answer, model_used = await main.send_chat_with_fallback("hello", 1)
 
         self.assertEqual(answer, "fallback answer")

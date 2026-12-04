@@ -8,10 +8,11 @@ A learning project that brings model requests, conversation sessions and optiona
 - Tries a configured fallback list when a model request fails.
 - Stores chat sessions and message history in a local SQLite database.
 - Supports optional Tavily web-search context.
-- Accepts text, Markdown, JSON and CSV uploads as prompt context.
+- Accepts text, Markdown, JSON and CSV uploads as prompt context, with a 1 MiB per-file limit.
+- Keeps uploaded files and web-search results in a clearly labelled untrusted reference message rather than a system instruction.
 - Supports an optional system prompt for a conversation.
 
-This is an experimental project, not a production-ready AI service.
+This is an experimental learning project, not a production-ready AI service. Treat it as a single-user local workspace until authentication, authorization, isolation and deployment hardening are implemented.
 
 ## Technology
 
@@ -60,18 +61,37 @@ Use Python 3.10 or newer.
 
 6. Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
+## Run tests
+
+Install the development dependencies and run the automated security-boundary tests:
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+The tests cover fallback behaviour, prompt text preservation, upload-size rejection and untrusted external context.
+
 ## Data and configuration
 
 - Chat history is stored in `chat_history.db` in the application directory.
 - Model availability depends on the configured OpenRouter models and your account limits.
 - Web search is skipped when Tavily is not configured.
 
-## Important limitations
+## Security and reliability notes
+
+- Markdown rendering disables embedded raw HTML; code blocks are highlighted for readability.
+- Chat titles are escaped before being inserted into the session list.
+- Uploaded files are limited to plain-text-friendly formats and are treated as prompt context, not executed.
+- The app has no user authentication or per-user data isolation. Do not expose a shared instance or store sensitive conversations.
+- Keep API keys in environment variables and rotate any key that has been committed accidentally.
+
+## Current limitations
 
 - This project is experimental and has not been presented as a production service.
-- It does not provide a complete user-authentication or multi-user isolation layer.
+- It does not provide user authentication or multi-user isolation. Keep the API bound to localhost; do not expose it to a public network until authentication, authorization, rate limiting and deployment hardening are implemented.
 - API keys must remain in your local environment; never commit `.env` or expose keys in browser code.
-- Review security, file handling, error handling, rate limits and deployment configuration before exposing an instance to the public internet.
+- Review authorization, per-user data isolation, file handling, error handling, rate limits, logging and deployment configuration before exposing an instance to the public internet.
 
 ## License
 
