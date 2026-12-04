@@ -485,7 +485,27 @@ newChatBtn.addEventListener("click", async () => {
     '<div class="rounded-3xl border border-dashed border-slate-700 bg-slate-950/80 p-6 text-center text-slate-500">New chat ready. Send a prompt to begin.</div>';
 });
 
+async function showDemoModeNotice() {
+  try {
+    const response = await fetch("/config");
+    if (!response.ok) return;
+    const config = await response.json();
+    if (!config.demo_mode) return;
+
+    const notice = document.createElement("div");
+    notice.setAttribute("role", "status");
+    notice.className =
+      "mb-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200";
+    notice.textContent =
+      "DEMO MODE: responses are local placeholders. No live AI model or web search is being called.";
+    document.body.firstElementChild?.prepend(notice);
+  } catch (error) {
+    console.warn("Unable to read workspace configuration", error);
+  }
+}
+
 window.addEventListener("load", async () => {
+  await showDemoModeNotice();
   showStatus(
     "Secure mode active: uploads are treated as plain text and prompts are sanitized before sending.",
     "info",
