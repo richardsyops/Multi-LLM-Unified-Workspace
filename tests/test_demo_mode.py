@@ -29,7 +29,7 @@ def test_demo_mode_returns_a_local_placeholder_and_persists_it(tmp_path, monkeyp
     asyncio.run(run_test())
 
     history = main.load_history()
-    assert history[0]["messages"][0]["model_used"] == "demo/local-stub"
+    assert history[0].messages[0].model_used == "demo/local-stub"
 
 
 def test_demo_config_reports_provider_state(monkeypatch):
