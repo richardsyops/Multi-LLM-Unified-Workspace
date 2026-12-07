@@ -86,6 +86,20 @@ The tests cover fallback behaviour, prompt text preservation, upload-size reject
 - The app has no user authentication or per-user data isolation. Do not expose a shared instance or store sensitive conversations.
 - Keep API keys in environment variables and rotate any key that has been committed accidentally.
 
+## Before exposing the application
+
+The current application is intended for local, single-user use. Before making it reachable by other people, address each item below:
+
+- **Authentication and authorization:** add server-side identity checks and enforce access rules on every conversation and file operation.
+- **Data isolation:** associate each chat, uploaded context item and database record with its owner; verify ownership before reading, changing or deleting it.
+- **Secrets:** keep provider keys on the server, load them from environment variables or a secrets manager, and never return them to browser code.
+- **Network access:** keep the development server bound to `127.0.0.1`. Do not use `0.0.0.0` or expose the service through a public reverse proxy until the protections above are implemented.
+- **Untrusted context:** continue treating uploaded files and retrieved web content as data, not instructions. Do not allow that content to override system or developer instructions or trigger privileged actions.
+- **Abuse controls:** add request limits, upload limits, timeouts and rate limits before allowing untrusted users to call paid model APIs.
+- **Operations:** configure HTTPS, safe error responses, dependency updates, backups and a process for deleting stored conversation data.
+
+Passing the current test suite does not establish production readiness. Reassess the security boundary whenever authentication, file handling, model tools or deployment configuration changes.
+
 ## Current limitations
 
 - This project is experimental and has not been presented as a production service.
